@@ -51,8 +51,9 @@ const groupedApplications = groupBy(
 
 console.log(groupedApplications)
 
-// const emptyGroups = groupBy([], item => item.toString());
-// console.log(emptyGroups); // {}
+const emptyGroups = groupBy<Course>([], course => course.category);
+
+console.log(emptyGroups); // {}
 
 function App() {
 	return null
