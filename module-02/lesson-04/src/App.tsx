@@ -2,7 +2,9 @@ function groupBy<T>(
 	items: T[],
 	getKey: (item: T) => string
 ): Record<string, T[]> {
-	return items.reduce((groups, item) => {
+	const groups: Record<string, T[]> = Object.create(null);
+
+	for (const item of items) {
 		const key = getKey(item);
 
 		if (!groups[key]) {
@@ -10,10 +12,29 @@ function groupBy<T>(
 		}
 
 		groups[key].push(item);
+	}
 
-		return groups;
-	}, {} as Record<string, T[]>);
+	return groups;
 }
+
+interface TestItem {
+	id: number;
+	key: string;
+}
+
+const testItems: TestItem[] = [
+	{ id: 1, key: 'constructor' },
+	{ id: 2, key: '__proto__' },
+	{ id: 3, key: 'constructor' },
+	{ id: 4, key: 'Frontend' },
+];
+
+const groupedTestItems = groupBy(testItems, item => item.key);
+
+console.log(groupedTestItems);
+console.log(groupedTestItems['constructor']);
+console.log(groupedTestItems['__proto__']);
+console.log(groupedTestItems['Frontend']);
 
 interface Course {
 	id: number;
