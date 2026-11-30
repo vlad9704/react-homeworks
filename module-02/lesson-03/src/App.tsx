@@ -1,5 +1,5 @@
-import {useState} from 'react'
-import './App.css'
+import {useState} from 'react';
+import './App.css';
 
 interface UseSelectionResult {
 	selectedId: string | null;
@@ -25,62 +25,73 @@ function useSelection(): UseSelectionResult {
 	};
 }
 
-function CourseList() {
-	const { selectedId, select, reset } = useSelection();
+// Отрицательный пример проверки типизации
+const typeCheck = (select: (id: string) => void) => {
+	select('123'); // OK
 
-	const courses = [
-		{ id: '1', title: 'React' },
-		{ id: '2', title: 'TypeScript' },
+	// @ts-expect-error select принимает только string
+	select(123);
+};
+
+void typeCheck;
+
+interface Course {
+	id: string;
+	title: string;
+}
+
+function CourseList({selection}: { selection: UseSelectionResult }) {
+	const courses: Course[] = [
+		{id: '1', title: 'React'},
+		{id: '2', title: 'TypeScript'},
 	];
 
 	return (
 		<div>
+			<h3>Список курсов</h3>
+
 			{courses.map((course) => (
 				<button
 					key={course.id}
-					onClick={() => select(course.id)}
+					onClick={() => selection.select(course.id)}
 				>
 					{course.title}
 				</button>
 			))}
 
-			<p>Выбранный ID: {selectedId ?? 'Ничего не выбрано'}</p>
+			<p>
+				Выбранный ID: {selection.selectedId ?? 'Ничего не выбрано'}
+			</p>
 
-			<button onClick={reset}>Сбросить</button>
+			<button onClick={selection.reset}>Сбросить</button>
 		</div>
 	);
 }
 
-function SelectedCourse() {
-	const { selectedId, reset } = useSelection();
-
+function SelectedCourse({selection}: { selection: UseSelectionResult }) {
 	return (
 		<div>
 			<h3>Выбранный курс</h3>
-			<p>{selectedId ?? 'Курс не выбран'}</p>
-			<button onClick={reset}>Сбросить</button>
+
+			<p>{selection.selectedId ?? 'Курс не выбран'}</p>
+
+			<button onClick={selection.reset}>Сбросить</button>
 		</div>
 	);
 }
 
-function ExampleError() {
-	const { select } = useSelection();
-
-	select('123'); // OK
-	// select(123);   // TypeScript error
-
-	return null;
-}
-
 function App() {
+	const selection = useSelection();
+
 	return (
 		<>
-			<CourseList/>
+			<CourseList selection={selection}/>
+
 			<hr style={{width: '100%'}}/>
-			<SelectedCourse/>
-			<ExampleError/>
+
+			<SelectedCourse selection={selection}/>
 		</>
-	)
+	);
 }
 
-export default App
+export default App;
