@@ -12,13 +12,17 @@ interface Course {
 type CoursePreview = Pick<Course, 'id' | 'title'>;
 
 // Тип для редактирования курса
-type CourseEdit = Partial<Pick<Course, 'title' | 'seats'>>;
+type CourseEdit = Partial<Pick<Course, 'title' | 'seats'>> & {
+	id?: never;
+	version?: never;
+};
 
 // Создаём новый объект с изменениями
 function applyEdit(course: Course, edit: CourseEdit): Course {
 	return {
 		...course,
-		...edit
+		...(edit.title !== undefined && {title: edit.title}),
+		...(edit.seats !== undefined && {seats: edit.seats})
 	};
 }
 
@@ -38,7 +42,7 @@ const preview: CoursePreview = {
 
 console.log('Preview:', preview);
 
-// Проверяем редактирование
+// Обычное редактирование
 const updatedCourse = applyEdit(course, {
 	title: 'React Advanced',
 	seats: 20
@@ -58,8 +62,24 @@ applyEdit(course, {id: 2});
 // @ts-expect-error version нельзя изменять
 applyEdit(course, {version: 3});
 
-// @ts-expect-error description нельзя изменять
-applyEdit(course, {description: 'Новое описание'});
+// Проверяем запрет через переменную
+const editWithExtraFields = {
+	title: 'Новое название',
+	id: 2,
+	version: 3,
+	description: 'Новое описание'
+};
+
+// @ts-expect-error id и version запрещены даже через переменную
+const protectedCourse = applyEdit(course, editWithExtraFields);
+
+console.log('Проверка защиты:', protectedCourse);
+
+// Проверяем, что исходный объект не изменился
+console.log('Исходный объект после обновления:', course);
+console.log('ID не изменился:', protectedCourse.id === course.id);
+console.log('Version не изменился:', protectedCourse.version === course.version);
+console.log('Description не изменился:', protectedCourse.description === course.description);
 
 function App() {
 	return (
