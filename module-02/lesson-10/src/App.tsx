@@ -1,12 +1,20 @@
-
-import { useState, type FormEvent } from 'react'
+import {useState, type FormEvent} from 'react'
 import './App.css'
+
+const categories = ['frontend', 'fullstack', 'quality'] as const
+
+type Category = typeof categories[number]
+
+function isCategory(value: unknown): value is Category {
+	return typeof value === 'string' &&
+		categories.includes(value as Category)
+}
 
 // DTO: структура входящих данных
 interface CourseDTO {
 	id: string
 	title: string
-	category: string
+	category: Category
 	seats: number
 	version: number
 }
@@ -15,7 +23,7 @@ interface CourseDTO {
 interface Course {
 	id: string
 	title: string
-	category: string
+	category: Category
 	seats: number
 	version: number
 }
@@ -86,6 +94,13 @@ const invalidFixture: unknown = [
 		seats: -1,
 		version: 0,
 	},
+	{
+		id: 'invalid-category',
+		title: 'Некорректная категория',
+		category: 'not-a-category',
+		seats: 5,
+		version: 1,
+	},
 ]
 
 // Пустой набор
@@ -118,7 +133,7 @@ function isCourseDTO(value: unknown): value is CourseDTO {
 		typeof value.title === 'string' &&
 		value.title.trim().length > 0 &&
 		value.title.length <= 80 &&
-		typeof value.category === 'string' &&
+		isCategory(value.category) &&
 		typeof value.seats === 'number' &&
 		Number.isInteger(value.seats) &&
 		value.seats >= 0 &&
@@ -209,13 +224,13 @@ function App() {
 
 			setCourses(result)
 			setSelectedId(null)
-			setDraft({ title: '', seats: '' })
+			setDraft({title: '', seats: ''})
 			setErrors({})
-			setLoadState({ status: 'success' })
+			setLoadState({status: 'success'})
 		} catch (error) {
 			setCourses([])
 			setSelectedId(null)
-			setDraft({ title: '', seats: '' })
+			setDraft({title: '', seats: ''})
 			setErrors({})
 
 			setLoadState({
@@ -282,14 +297,14 @@ function App() {
 		)
 
 		setSelectedId(null)
-		setDraft({ title: '', seats: '' })
+		setDraft({title: '', seats: ''})
 		setErrors({})
 	}
 
 	// Отмена редактирования
 	function handleCancel() {
 		setSelectedId(null)
-		setDraft({ title: '', seats: '' })
+		setDraft({title: '', seats: ''})
 		setErrors({})
 	}
 
