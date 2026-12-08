@@ -49,13 +49,18 @@ jobs:
 
               if grep -q '"next"' package.json; then
                 echo "Detected Next.js project"
+              
+                export NEXT_BASE_PATH="/react-homeworks/$lesson"
+              
+                echo "NEXT_BASE_PATH=$NEXT_BASE_PATH"
+              
                 npm run build
-
+              
                 if [ ! -f "out/index.html" ]; then
                   echo "ERROR: $lesson has no out/index.html"
                   exit 1
                 fi
-
+              
                 mkdir -p "$GITHUB_WORKSPACE/site/$lesson"
                 cp -a out/. "$GITHUB_WORKSPACE/site/$lesson/"
               else
