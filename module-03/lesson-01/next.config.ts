@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
 	},
 	cacheComponents: false,
 	partialPrefetching: false,
-	output: "export",
 	trailingSlash: true,
 	basePath: process.env.NEXT_BASE_PATH || "",
 };
