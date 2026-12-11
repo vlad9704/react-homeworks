@@ -41,6 +41,11 @@ jobs:
 
             lesson="${lesson_dir#"$GITHUB_WORKSPACE"/}"
 
+            if [ "$lesson" = "module-03/lesson-01" ]; then
+              echo "Skipping $lesson (requires a Next.js server)"
+              continue
+            fi
+
             echo "Building $lesson"
 
             (

@@ -14,8 +14,8 @@ export default function CourseError({
 			<h2>Не удалось загрузить курс</h2>
 			<p>{error.message}</p>
 			<p>
-				Чтобы проверить восстановление, отключите SIMULATE_COURSE_ERROR в
-				загрузчике и повторите попытку.
+				Для локальной проверки очистите cookie simulate-course-error и
+				повторите попытку.
 			</p>
 			<button onClick={() => retry()}>Повторить загрузку</button>
 			<p>
