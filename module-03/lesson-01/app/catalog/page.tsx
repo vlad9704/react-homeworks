@@ -42,8 +42,8 @@ export default async function CatalogPage({searchParams}: Props) {
 				})}
 
 				<li>
-					<Link href={`/catalog?category=system-design}`}>
-						system-design
+					<Link href={`/catalog?category=system-design`}>
+						Демонстрация пустого результата
 					</Link>
 				</li>
 
