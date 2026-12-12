@@ -2,7 +2,10 @@ import type {Metadata} from "next";
 import Header from "@/components/Header";
 
 export const metadata: Metadata = {
-	title: "Courses",
+	title: {
+		template: "%s | Courses",
+		default: "Courses"
+	},
 	description: "Каталог курсов",
 };
 
