@@ -1,5 +1,6 @@
 import courses from "@/data/courses.json";
 import Link from "next/link";
+import FavoriteButton from "@/components/FavoriteButton";
 
 type Props = {
 	searchParams: Promise<{
@@ -64,6 +65,10 @@ export default async function CatalogPage({searchParams}: Props) {
 						</h2>
 						<p>Категория: {course.category}</p>
 						<p>Свободных мест: {course.seats}</p>
+						<FavoriteButton
+							id={course.id}
+							title={course.title}
+						/>
 					</article>
 				))
 			) : (
