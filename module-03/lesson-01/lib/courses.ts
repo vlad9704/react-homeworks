@@ -1,15 +1,19 @@
 import {Course, isCourseArray} from "@/types/course";
 
-export async function getCourses(): Promise<Course[]> {
+export async function getCourses(
+	policy: "no-store" | "revalidate" = "no-store",
+): Promise<Course[]> {
 	const apiUrl = process.env.COURSE_API_URL;
 
 	if (!apiUrl) {
 		throw new Error("Не задан COURSE_API_URL");
 	}
 
-	const response = await fetch(`${apiUrl}/courses`, {
-		cache: "no-store",
-	});
+	const response = await fetch(`${apiUrl}/courses`,
+		policy === "no-store"
+			? {cache: "no-store"}
+			: {next: {revalidate: 10}},
+	);
 
 	if (!response.ok) {
 		throw new Error(`Ошибка сервера: HTTP ${response.status}`);
