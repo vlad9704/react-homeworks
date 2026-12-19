@@ -1,4 +1,4 @@
-import courses from "@/data/courses.json";
+import {getCourses} from "@/lib/courses";
 import {cookies, headers} from "next/headers";
 
 export async function getCourseById(id: string) {
@@ -14,5 +14,6 @@ export async function getCourseById(id: string) {
 		throw new Error("Искусственная ошибка загрузки курса");
 	}
 
+	const courses = await getCourses("catalog");
 	return courses.find((course) => course.id === id) ?? null;
 }

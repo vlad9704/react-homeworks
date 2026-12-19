@@ -1,7 +1,9 @@
 import {Course, isCourseArray} from "@/types/course";
 
+export const CATALOG_TAG = "catalog-courses";
+
 export async function getCourses(
-	policy: "no-store" | "revalidate" = "no-store",
+	policy: "no-store" | "revalidate" | "catalog" = "no-store",
 ): Promise<Course[]> {
 	const apiUrl = process.env.COURSE_API_URL;
 
@@ -12,7 +14,9 @@ export async function getCourses(
 	const response = await fetch(`${apiUrl}/courses`,
 		policy === "no-store"
 			? {cache: "no-store"}
-			: {next: {revalidate: 10}},
+			: policy === "catalog"
+				? {cache: "force-cache", next: {tags: [CATALOG_TAG]}}
+				: {next: {revalidate: 10}},
 	);
 
 	if (!response.ok) {

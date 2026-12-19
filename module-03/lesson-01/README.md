@@ -206,3 +206,77 @@ version; кэшированная страница увидит восстано
 истечения срока в этой проверке вернул старое значение и запустил фоновую
 ревалидацию. Запрос после её завершения получил новое значение из обновлённого
 кэша. Открытая страница сама по таймеру не обновляется.
+
+## Обновление каталога и invalidation
+
+Каталог и карточка теперь читают API через `getCourses("catalog")`:
+`cache: "force-cache", next: { tags: ["catalog-courses"] }`.
+Этот режим не имеет таймера; существующие no-store и revalidate: 10
+для прошлого задания сохранены. Карточка больше не читает статический JSON.
+
+`POST /api/revalidate/` сбрасывает только фиксированный тег каталога.
+Endpoint выключен по умолчанию: нужны `ENABLE_LOCAL_INVALIDATION=1` и
+`REVALIDATION_SECRET` в окружении сервера. Секрет передаётся из терминала
+в заголовке Authorization, не через URL и не через клиентский JavaScript.
+Не используйте префикс NEXT_PUBLIC_. Это локальный учебный стенд:
+запускайте Next.js на 127.0.0.1, не включайте endpoint на публичном сервере.
+
+Проверка в PowerShell (из папки урока):
+
+1. В отдельном терминале: `cd server`, затем `npm start`.
+2. В терминале Next.js:
+
+```powershell
+$env:COURSE_API_URL='http://127.0.0.1:3001'
+$env:ENABLE_LOCAL_INVALIDATION='1'
+$env:REVALIDATION_SECRET=[guid]::NewGuid().ToString()
+# Сохраните значение для терминала проверки; не коммитьте его.
+npm run build
+npm run start -- --hostname 127.0.0.1
+```
+
+3. В терминале проверки задайте тот же REVALIDATION_SECRET и выполните:
+
+```powershell
+node scripts/check-invalidation.mjs
+```
+
+Скрипт фиксирует старое название, выполняет PATCH, проверяет, что переход
+на /about/ и GET endpoint не сбросили кэш, затем вызывает POST invalidation
+и проверяет новое название в HTML каталога и карточки. В finally возвращает
+исходное название и сбрасывает тег. NEXT_APP_URL позволяет выбрать другой
+порт или basePath (без завершающего слеша).
+
+Для ручной проверки сначала откройте /catalog/, затем из терминала:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3001/courses/react -Method Patch -ContentType 'application/json' -Body '{"title":"React: новое название"}'
+Invoke-RestMethod http://127.0.0.1:3000/api/revalidate/ -Method Post -Headers @{Authorization="Bearer $env:REVALIDATION_SECRET"}
+```
+
+После успешного POST перезагрузите /catalog/ обычной загрузкой страницы:
+отобразится новое название. Уже открытая страница сама не обновляется;
+Route Handler не очищает клиентский Router Cache немедленно.
+
+Для Next.js 16.5.1 используется двухаргументный
+`revalidateTag(CATALOG_TAG, {expire: 0})`: следующее чтение ждёт свежий API.
+`updateTag` доступен только в Server Actions. Если заменить профиль на `"max"`,
+последовательность SWR будет: PATCH → POST → первый GET может вернуть старое
+название и запускает фоновый fetch → после его завершения повторный GET
+возвращает новое. Один router.refresh() при таком профиле не гарантирует
+свежесть; фиксированная задержка тоже не является гарантией.
+Источник: https://nextjs.org/docs/app/api-reference/functions/revalidateTag
+
+Фактическая проверка production-сборки на порту 3100:
+
+| Шаг | Результат |
+| --- | --- |
+| До PATCH | React-интерфейсы |
+| После PATCH и GET /about/ | Старое название сохранено в кэше |
+| GET /api/revalidate/ | 405 |
+| POST без секрета | 401, кэш сохранён |
+| После авторизованного POST | React invalidation 1797672540487 в каталоге и карточке |
+| Очистка после проверки | Исходное название восстановлено |
+
+`npm run build`, `npm run lint` и `node scripts/check-invalidation.mjs`
+завершились успешно. GET-рендеры не вызывают invalidation.

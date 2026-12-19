@@ -25,7 +25,7 @@ export default async function CatalogPage({searchParams}: Props) {
 	let courses;
 
 	try {
-		courses = await getCourses();
+		courses = await getCourses("catalog");
 	} catch (error) {
 		console.error("Ошибка загрузки курсов:", error);
 
